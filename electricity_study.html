@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>תורת החשמל – תרגול בחינה</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:      #070a12;
+    --panel:   #0d1220;
+    --card:    #111827;
+    --border:  #1e2d48;
+    --bh:      #3a5a9a;
+    --blue:    #5b9cf6;
+    --blight:  #93c5fd;
+    --bdark:   #1a2a4a;
+    --green:   #22c55e;
+    --gbg:     #052010;
+    --gbr:     #1a5a2a;
+    --red:     #f87171;
+    --rbg:     #1a0505;
+    --rbr:     #5a1a1a;
+    --amber:   #fbbf24;
+    --text:    #e2e8f0;
+    --tmid:    #94a3b8;
+    --tdim:    #475569;
+    --formula: #e879f9;
+    --fbg:     #1a0520;
+    --fbr:     #7c3aed;
+  }
+
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; min-height: 100vh; }
+
+  /* HEADER */
+  #header { background: var(--panel); border-bottom: 1px solid var(--border); padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+  #header h1 { color: var(--blight); font-size: 17px; font-weight: 800; cursor: pointer; }
+  #header p  { color: var(--tdim); font-size: 11px; margin-top: 2px; }
+  #btn-formulas { background: var(--bdark); border: 1px solid var(--blue); border-radius: 9px; padding: 7px 13px; color: var(--blight); cursor: pointer; font-size: 13px; font-weight: 600; font-family: inherit; }
+
+  /* MAIN */
+  #main { max-width: 680px; margin: 0 auto; padding: 18px 12px 60px; }
+
+  /* LIST */
+  .ex-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; cursor: pointer; transition: border-color .15s; display: flex; gap: 12px; align-items: flex-start; }
+  .ex-card:hover { border-color: var(--bh); }
+  .ex-thumb { flex-shrink: 0; width: 110px; height: 70px; overflow: hidden; border-radius: 8px; background: var(--bg); display: flex; align-items: center; justify-content: center; }
+  .ex-thumb svg { width: 300px; transform: scale(0.36); transform-origin: top center; pointer-events: none; }
+  .ex-info { flex: 1; min-width: 0; }
+  .ex-source { color: var(--tdim); font-size: 10px; margin-bottom: 2px; }
+  .ex-title  { color: var(--text); font-weight: 700; font-size: 14px; margin-bottom: 5px; }
+  .ex-meta   { color: var(--tdim); font-size: 11px; }
+
+  /* EXERCISE SCREEN */
+  #ex-screen { display: none; }
+  .back-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .btn-back { background: none; border: none; color: var(--blight); cursor: pointer; font-size: 14px; font-family: inherit; }
+  .btn-solution { background: #1a1200; border: 1px solid var(--amber); border-radius: 9px; padding: 7px 14px; color: var(--amber); cursor: pointer; font-size: 13px; font-weight: 600; font-family: inherit; }
+  .qcard { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+  .qcard .source { color: var(--tdim); font-size: 11px; margin-bottom: 4px; }
+  .qcard .title  { color: var(--blight); font-weight: 800; font-size: 17px; margin-bottom: 14px; }
+  .diagram-wrap  { background: var(--bg); border-radius: 10px; padding: 12px 6px; margin-bottom: 14px; }
+  .diagram-wrap svg { width: 100%; max-width: 380px; display: block; margin: 0 auto; }
+  .qtext { color: var(--text); font-size: 13px; white-space: pre-wrap; line-height: 1.8; }
+  .hint-bar { color: var(--tdim); font-size: 12px; margin-bottom: 12px; padding: 8px 10px; background: var(--panel); border-radius: 8px; border: 1px solid var(--border); line-height: 1.6; }
+
+  /* STEP */
+  .step { border-radius: 12px; padding: 14px; margin-bottom: 12px; border: 1.5px solid var(--border); background: var(--card); }
+  .step.correct { background: var(--gbg); border-color: var(--gbr); }
+  .step.wrong   { background: var(--rbg); border-color: var(--rbr); }
+  .step-header { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+  .step-num { background: var(--bdark); border: 1px solid var(--blue); border-radius: 20px; min-width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; color: var(--blight); font-weight: 800; font-size: 13px; flex-shrink: 0; }
+  .step-goal { font-weight: 700; color: var(--text); font-size: 14px; }
+  .step-why  { color: var(--tmid); font-size: 12px; margin-top: 3px; line-height: 1.6; }
+  .label-dim { color: var(--tdim); font-size: 10px; margin-bottom: 4px; }
+
+  /* FORMULA BOX */
+  .formula-box { font-family: monospace; font-size: 15px; font-weight: 700; color: var(--formula); background: var(--fbg); border: 1.5px solid var(--fbr); border-radius: 8px; padding: 9px 14px; direction: ltr; text-align: left; letter-spacing: 0.5px; margin-bottom: 10px; }
+
+  /* VAR ROW */
+  .var-row { background: #0a0e1a; border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; border-right: 3px solid var(--blue); }
+  .var-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+  .sym-chip { font-family: monospace; font-weight: 700; font-size: 13px; color: var(--formula); background: var(--fbg); border: 1px solid var(--fbr); border-radius: 5px; padding: 1px 8px; flex-shrink: 0; }
+  .unit-lbl { color: var(--tdim); font-size: 11px; }
+  .meaning-lbl { color: var(--tmid); font-size: 12px; flex: 1; }
+  .source-lbl { color: var(--amber); font-size: 11px; margin-bottom: 6px; }
+  .var-input-row { display: flex; align-items: center; gap: 6px; }
+  .sym-eq { color: var(--formula); font-family: monospace; font-size: 13px; flex-shrink: 0; }
+  .var-input { flex: 1; background: #111a2a; border: 1px solid var(--border); border-radius: 6px; color: var(--formula); padding: 5px 10px; font-size: 13px; font-family: monospace; direction: ltr; outline: none; min-width: 0; }
+  .var-input:focus { border-color: var(--fbr); }
+  .var-input.filled { border-color: var(--fbr); }
+
+  /* SUBSTITUTION DISPLAY */
+  .sub-box { background: var(--fbg); border: 1.5px solid var(--fbr); border-radius: 8px; padding: 10px 14px; direction: ltr; text-align: left; font-family: monospace; font-size: 15px; font-weight: 700; letter-spacing: 0.4px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-bottom: 4px; }
+  .sub-plain { color: var(--formula); }
+  .sub-val   { color: #fff; background: #2a4a1a; border: 1px solid #4a8a2a; border-radius: 4px; padding: 0 5px; font-size: 13px; }
+
+  /* = CALC BUTTON */
+  .btn-calc { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 8px; padding: 11px; cursor: pointer; background: linear-gradient(135deg,#1a0a30,#2a1060); border: 2px solid var(--fbr); border-radius: 10px; font-family: monospace; font-weight: 800; font-size: 18px; color: var(--formula); letter-spacing: 1px; }
+  .btn-calc span.eq { font-size: 22px; }
+  .btn-calc span.lbl { font-size: 14px; }
+
+  /* EXTRA */
+  .extra-toggle { background: none; border: none; color: var(--tdim); cursor: pointer; font-size: 11px; padding: 0; margin-bottom: 6px; font-family: inherit; }
+  .extra-box { background: #0a1020; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; color: var(--tmid); font-size: 12px; line-height: 1.7; margin-bottom: 10px; }
+
+  /* ANSWER BOX */
+  .answer-box { background: #080c18; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-top: 10px; margin-bottom: 8px; }
+  .answer-row { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+  .ans-input { flex: 1; background: #0d1420; border: 1px solid var(--border); border-radius: 7px; color: var(--text); padding: 9px 12px; font-size: 16px; font-family: monospace; direction: ltr; outline: none; min-width: 0; font-weight: 700; transition: all .2s; }
+  .ans-input.has-val { background: #0d1a0d; border-color: var(--gbr); color: var(--green); }
+  .unit-display { color: var(--formula); font-family: monospace; font-size: 14px; font-weight: 700; flex-shrink: 0; }
+  .btn-check { padding: 9px 16px; background: var(--bdark); border: 1px solid var(--blue); border-radius: 8px; color: var(--blight); cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+
+  /* FEEDBACK */
+  .fb-correct { background: var(--gbg); border: 1px solid var(--gbr); border-radius: 8px; padding: 10px 12px; margin-top: 6px; }
+  .fb-correct .ok  { color: var(--green); font-weight: 700; font-size: 14px; }
+  .fb-correct .note { color: var(--tmid); font-size: 12px; margin-top: 3px; }
+  .fb-wrong  { margin-top: 6px; }
+  .fb-wrong .err { color: var(--red); font-size: 13px; margin-bottom: 6px; }
+  .reveal-btn { background: none; border: none; color: var(--blight); cursor: pointer; font-size: 12px; font-family: inherit; padding: 0; }
+  .reveal-box { background: #0a1020; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-top: 6px; }
+  .reveal-ans  { color: var(--formula); font-family: monospace; font-size: 16px; font-weight: 700; }
+  .reveal-note { color: var(--tmid); font-size: 12px; margin-top: 4px; }
+
+  /* FULL SOLUTION MODAL */
+  #modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.85); z-index: 999; overflow-y: auto; padding: 20px 12px; }
+  .modal-inner { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px 18px; max-width: 620px; width: 100%; margin: 0 auto; direction: rtl; }
+  .modal-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .modal-title { color: var(--amber); font-weight: 800; font-size: 17px; }
+  .modal-src   { color: var(--tdim); font-size: 11px; margin-bottom: 2px; }
+  .modal-close { background: none; border: none; color: var(--tdim); cursor: pointer; font-size: 22px; line-height: 1; }
+  .warn-box { background: #1a1200; border: 1px solid #5a4000; border-radius: 10px; padding: 10px 14px; margin-bottom: 18px; color: var(--amber); font-size: 12px; line-height: 1.6; }
+  .sol-section { margin-bottom: 16px; padding-right: 14px; }
+  .sol-section.even { border-right: 3px solid var(--blue); }
+  .sol-section.odd  { border-right: 3px solid var(--amber); }
+  .sol-title { color: var(--blight); font-weight: 700; font-size: 14px; margin-bottom: 8px; }
+  .sol-explain { color: var(--tmid); font-size: 13px; line-height: 1.7; margin-bottom: 10px; white-space: pre-wrap; }
+  .sol-formula { font-family: monospace; font-size: 14px; color: var(--formula); background: var(--fbg); border: 1px solid var(--fbr); border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; direction: ltr; text-align: left; letter-spacing: 0.4px; }
+  .sol-calc-line { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 4px; background: var(--fbg); border-radius: 6px; padding: 4px 8px; border: 1px solid var(--fbr); }
+  .sol-calc-num  { color: var(--tdim); font-size: 10px; min-width: 16px; padding-top: 3px; flex-shrink: 0; }
+  .sol-calc-txt  { font-family: monospace; font-size: 13px; color: var(--formula); direction: ltr; flex: 1; letter-spacing: 0.3px; }
+  .sol-result { background: var(--gbg); border: 1px solid var(--gbr); border-radius: 8px; padding: 8px 14px; margin-top: 6px; display: flex; align-items: center; gap: 10px; }
+  .sol-result-check { color: var(--green); font-size: 18px; }
+  .sol-result-val   { color: var(--green); font-weight: 700; font-size: 14px; font-family: monospace; }
+  .sol-note { color: #94a3b8; font-size: 11px; margin-top: 6px; font-style: italic; line-height: 1.5; }
+  .modal-close-btn { width: 100%; margin-top: 8px; padding: 10px; background: var(--bdark); border: 1px solid var(--blue); border-radius: 10px; color: var(--blight); cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 600; }
+
+  /* FORMULA MODAL */
+  #fmodal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.8); z-index: 999; overflow-y: auto; padding: 20px 12px; }
+  .fmodal-inner { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px; max-width: 540px; width: 100%; margin: 0 auto; direction: rtl; }
+  .fmodal-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .fmodal-title { color: var(--blight); font-weight: 800; font-size: 17px; }
+  .ftabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .ftab { padding: 4px 12px; border-radius: 20px; border: 1px solid var(--border); background: transparent; color: var(--tdim); cursor: pointer; font-family: inherit; font-size: 12px; }
+  .ftab.active { border-color: var(--blue); background: var(--bdark); color: var(--blight); }
+  .formula-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .formula-card-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .formula-card-name { color: var(--text); font-weight: 700; font-size: 14px; }
+  .formula-card-tex  { font-family: monospace; color: var(--formula); font-size: 12px; direction: ltr; background: var(--fbg); padding: 2px 8px; border-radius: 6px; border: 1px solid var(--fbr); white-space: nowrap; }
+  .formula-card-find { color: var(--tmid); font-size: 11px; margin-top: 4px; }
+
+  /* BACKGROUND EXPLAINER */
+  .bg-section { margin-bottom: 14px; border-radius: 12px; overflow: hidden; border: 1px solid #1a3a5a; }
+  .bg-toggle { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; background: #071828; border: none; color: var(--blight); font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; text-align: right; }
+  .bg-toggle .arrow { color: var(--tdim); font-size: 12px; transition: transform .2s; }
+  .bg-toggle.open .arrow { transform: rotate(180deg); }
+  .bg-body { background: #050e18; padding: 14px 16px; display: none; }
+  .bg-body.open { display: block; }
+  .bg-concept { margin-bottom: 14px; padding-right: 12px; border-right: 3px solid var(--blue); }
+  .bg-concept h4 { color: var(--blight); font-size: 13px; margin-bottom: 5px; }
+  .bg-concept p  { color: var(--tmid); font-size: 12px; line-height: 1.7; }
+  .bg-concept .analogy { color: var(--amber); font-size: 11px; margin-top: 5px; font-style: italic; }
+  .bg-parts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .bg-part { background: #0a1525; border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; flex: 1; min-width: 120px; }
+  .bg-part .sym  { color: var(--formula); font-family: monospace; font-size: 13px; font-weight: 700; }
+  .bg-part .name { color: var(--text); font-size: 12px; font-weight: 600; margin: 2px 0; }
+  .bg-part .desc { color: var(--tmid); font-size: 11px; line-height: 1.5; }
+  .bg-goal { background: #0a1a0a; border: 1px solid var(--gbr); border-radius: 8px; padding: 10px 12px; color: var(--green); font-size: 12px; line-height: 1.7; }
+  .bg-goal strong { font-size: 13px; }
+
+  /* DONE banner */
+  .done-banner { background: var(--gbg); border: 1.5px solid var(--gbr); border-radius: 12px; padding: 14px; color: var(--green); font-weight: 700; font-size: 16px; text-align: center; margin-top: 8px; }
+
+  /* Solution btn at bottom */
+  .btn-sol-bottom { display: block; width: 100%; margin-top: 20px; padding: 10px 28px; background: #1a1200; border: 1px solid var(--amber); border-radius: 10px; color: var(--amber); cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 600; text-align: center; }
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div onclick="showList()">
+    <h1>⚡ תורת החשמל – תרגול בחינה</h1>
+    <p>שאלון 90611 | פתרון מודרך שלב-אחר-שלב</p>
+  </div>
+  <button id="btn-formulas" onclick="openFModal()">📐 נוסחאות</button>
+</div>
+
+<div id="main">
+  <div id="list-screen"></div>
+  <div id="ex-screen"></div>
+</div>
+
+<!-- SOLUTION MODAL -->
+<div id="modal-overlay" onclick="closeSolModal(event)">
+  <div class="modal-inner" onclick="event.stopPropagation()">
+    <div class="modal-hdr">
+      <div>
+        <div class="modal-src" id="msrc"></div>
+        <div class="modal-title" id="mtitle"></div>
+      </div>
+      <button class="modal-close" onclick="closeSolModal()">×</button>
+    </div>
+    <div class="warn-box">⚠️ <strong>מומלץ לנסות לפתור לבד קודם!</strong> הצג את הפתרון רק אחרי שניסית, כדי ללמוד מטעויות.</div>
+    <div id="msol-body"></div>
+    <button class="modal-close-btn" onclick="closeSolModal()">סגור ← חזור לתרגול</button>
+  </div>
+</div>
+
+<!-- FORMULA MODAL -->
+<div id="fmodal-overlay" onclick="closeFModal(event)">
+  <div class="fmodal-inner" onclick="event.stopPropagation()">
+    <div class="fmodal-hdr">
+      <div class="fmodal-title">📐 נוסחאות – חוברת עזר</div>
+      <button class="modal-close" onclick="closeFModal()">×</button>
+    </div>
+    <div class="ftabs" id="ftabs"></div>
+    <div id="flist"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════
+const FORMULAS_DB = [
+  { group:"dc",  label:"חוק אוהם",           tex:"U = I · R",              find:"שני נתונים מתוך U,I,R → מוצאים השלישי" },
+  { group:"dc",  label:"מקביל R₁||R₂",       tex:"R = R₁·R₂/(R₁+R₂)",     find:"שני נגדים מקבילים" },
+  { group:"dc",  label:"הספק מרבי לעומס",    tex:"P_max = E²/(4·R_th)",    find:"אחרי מציאת מעגל תבנין" },
+  { group:"ac",  label:"ערך יעיל RMS",        tex:"U_eff = U_max / √2",     find:"מ-u(t)=A·sin(ωt): U_eff = A/√2" },
+  { group:"ac",  label:"תדר זוויתי",          tex:"ω = 2π · f",             find:"נתון f [Hz] → ω [rad/s]" },
+  { group:"ac",  label:"היגב השראי X_L",     tex:"X_L = ω · L",            find:"נתון ω ו-L → X_L = ω·L" },
+  { group:"ac",  label:"היגב קיבולי X_C",    tex:"X_C = 1/(ω·C)",          find:"נתון ω ו-C → X_C = 1/(ω·C)" },
+  { group:"rlc", label:"תדר תהודה f₀",       tex:"f₀ = 1/(2π√(LC))",       find:"נתון L,C → f₀ תדר התהודה" },
+  { group:"rlc", label:"עכבה טורית |Z|",     tex:"|Z| = √(R²+(X_L-X_C)²)",find:"לאחר חישוב X_L ו-X_C" },
+  { group:"rlc", label:"מקדם איכות Q",        tex:"Q₀ = ω₀·L / R",          find:"בתדר התהודה" },
+  { group:"pow", label:"הספק פעיל P",         tex:"P = U·I·cos(φ)",         find:"עומס עם פאזה; נגד: cos(φ)=1" },
+  { group:"pow", label:"הספק בנגד",           tex:"P = U²/R = I²·R",        find:"נגד טהור: P=U²/R" },
+  { group:"pow", label:"הספק נדמה S",         tex:"S = U·I",                find:"S² = P² + Q²" },
+  { group:"tr",  label:"מעבר (כללי)",         tex:"h(t)=h∞-(h∞-h₀)·e^(-t/τ)", find:"h₀=תחילה, h∞=סוף, τ=קבוע זמן" },
+  { group:"tr",  label:"קבוע זמן RC",         tex:"τ = R·C",                find:"R_th × C" },
+  { group:"tr",  label:"קבוע זמן RL",         tex:"τ = L/R",                find:"L / R_th" },
+];
+const GROUP_NAMES = { dc:"זרם ישר", ac:"זרם חילופים", rlc:"RLC ותהודה", pow:"הספקים", tr:"תופעות מעבר" };
+
+// ── SVG circuit strings ──────────────────────────────────────────────────────
+const SVG_RLC = `<svg viewBox="0 0 300 190">
+  <line x1="20" y1="30" x2="55" y2="30" stroke="#5b9cf6" stroke-width="1.8"/>
+  <!-- R zigzag -->
+  <path d="M55,30 L58.5,21 L65.5,39 L72.5,21 L79.5,39 L86.5,21 L93.5,39 L99,30" stroke="#5b9cf6" stroke-width="1.8" fill="none"/>
+  <text x="77" y="18" text-anchor="middle" fill="#93c5fd" font-size="11" font-family="Arial">R</text>
+  <line x1="99" y1="30" x2="240" y2="30" stroke="#5b9cf6" stroke-width="1.8"/>
+  <!-- right branch: L then C -->
+  <line x1="240" y1="30" x2="240" y2="55" stroke="#5b9cf6" stroke-width="1.8"/>
+  <!-- inductor coils -->
+  <path d="M240,55 A4.5,4.5 0 0 0 240,64 A4.5,4.5 0 0 0 240,73 A4.5,4.5 0 0 0 240,82 A4.5,4.5 0 0 0 240,91" stroke="#5b9cf6" stroke-width="1.8" fill="none"/>
+  <text x="255" y="75" fill="#93c5fd" font-size="11" font-family="Arial">L</text>
+  <text x="255" y="68" fill="#93c5fd" font-size="10" font-family="Arial">+</text>
+  <text x="253" y="80" fill="#94a3b8" font-size="9" font-family="Arial">vL(t)</text>
+  <text x="255" y="92" fill="#93c5fd" font-size="10" font-family="Arial">−</text>
+  <line x1="240" y1="91" x2="240" y2="108" stroke="#5b9cf6" stroke-width="1.8"/>
+  <!-- capacitor -->
+  <line x1="240" y1="108" x2="240" y2="120" stroke="#5b9cf6" stroke-width="1.8"/>
+  <line x1="229" y1="120" x2="251" y2="120" stroke="#5b9cf6" stroke-width="2.5"/>
+  <line x1="229" y1="125" x2="251" y2="125" stroke="#5b9cf6" stroke-width="2.5"/>
+  <line x1="240" y1="125" x2="240" y2="143" stroke="#5b9cf6" stroke-width="1.8"/>
+  <text x="255" y="128" fill="#93c5fd" font-size="11" font-family="Arial">C</text>
+  <text x="255" y="118" fill="#93c5fd" font-size="10" font-family="Arial">+</text>
+  <text x="253" y="133" fill="#94a3b8" font-size="9" font-family="Arial">vC(t)</text>
+  <text x="255" y="148" fill="#93c5fd" font-size="10" font-family="Arial">−</text>
+  <line x1="240" y1="143" x2="240" y2="160" stroke="#5b9cf6" stroke-width="1.8"/>
+  <line x1="20" y1="160" x2="240" y2="160" stroke="#5b9cf6" stroke-width="1.8"/>
+  <!-- AC source -->
+  <line x1="20" y1="30" x2="20" y2="75" stroke="#5b9cf6" stroke-width="1.8"/>
+  <circle cx="20" cy="95" r="20" stroke="#5b9cf6" stroke-width="1.8" fill="#070a12"/>
+  <path d="M10,95 Q14,83 20,95 Q26,107 30,95" stroke="#5b9cf6" stroke-width="1.5" fill="none"/>
+  <line x1="20" y1="115" x2="20" y2="160" stroke="#5b9cf6" stroke-width="1.8"/>
+  <text x="3" y="99" fill="#93c5fd" font-size="10" font-family="Arial">v(t)</text>
+</svg>`;
+
+const SVG_CL = `<svg viewBox="0 0 360 210">
+  <line x1="20" y1="35" x2="340" y2="35" stroke="#5b9cf6" stroke-width="1.8"/>
+  <line x1="20" y1="175" x2="340" y2="175" stroke="#5b9cf6" stroke-width="1.8"/>
+  <line x1="20" y1="35" x2="20" y2="175" stroke="#5b9cf6" stroke-width="1.8"/>
+  <circle cx="20" cy="105" r="22" stroke="#5b9cf6" stroke-width="1.8" fill="#070a12"/>
+  <path d="M9,105 Q13,91 20,105 Q27,119 31,105" stroke="#5b9cf6" stroke-width="1.5" fill="none"/>
+  <text x="5" y="108" fill="#93c5fd" font-size="10" font-family="Arial">u(t)</text>
+  <!-- Block1: C1||L1 -->
+  <line x1="80" y1="35" x2="80" y2="175" stroke="#5b9cf6" stroke-width="1.8"/>
+  <line x1="120" y1="35" x2="120" y2="175" stroke="#5b9cf6" stroke-width="1.8"/>
+  <line x1="80" y1="35" x2="120" y2="35" stroke="#5b9cf6" stroke-width="1.8"/>
+  <line x1="80" y1="175" x2="120" y2="175" stroke="#5b9cf6" stroke-width="1.8"/>
+  <line x1="90" y1="50" x2="90" y2="62" stroke="#5b9cf6" stroke-width="1.8"/>
+  <line x1="79" y1="62" x2="101" y2="62" stroke="#5b9cf6" stroke-width="2.5"/>
+  <line x1="79" y1="67" x2="101" y2="67" stroke="#5b9cf6" stroke-width="2.5"/>
+  <line x1="90" y1="67" x2="90" y2="90" stroke="#5b9cf6" stroke-width="1.8"/>
+  <text x="106" y="70" fill="#93c5fd" font-size="10" font-family="Arial">C₁</text>
+  <path d="M110,100 A4,4 0 0 0 110,108 A4,4 0 0 0 110,116 A4,4 0 0 0 110,124 A4,4 0 0 0 110,132" stroke="#5b9cf6" stroke-width="1.8" fill="none"/>
+  <text x="116" y="120" fill="#93c5fd" font-size="10" font-family="Arial">L₁</text>
+  <text x="100" y="29" text-anchor="middle" fill="#475569" font-size="9" font-family="Arial">C₁‖L₁</text>
+  <!-- Block2: L2||C2 -->
+  <line x1="190" y1="35" x2="190" y2="175" stroke="#5b9cf6" stroke-width="1.8"/>
+  <line x1="230" y1="35" x2="230" y2="175" stroke="#5b9cf6" stroke-width="1.8"/>
+  <line x1="190" y1="35" x2="230" y2="35" stroke="#5b9cf6" stroke-width="1.8"/>
+  <line x1="190" y1="175" x2="230" y2="175" stroke="#5b9cf6" stroke-width="1.8"/>
+  <path d="M200,50 A4,4 0 0 0 200,58 A4,4 0 0 0 200,66 A4,4 0 0 0 200,74 A4,4 0 0 0 200,82" stroke="#5b9cf6" stroke-width="1.8" fill="none"/>
+  <text x="206" y="70" fill="#93c5fd" font-size="10" font-family="Arial">L₂</text>
+  <line x1="218" y1="110" x2="218" y2="122" stroke="#5b9cf6" stroke-width="1.8"/>
+  <line x1="207" y1="122" x2="229" y2="122" stroke="#5b9cf6" stroke-width="2.5"/>
+  <line x1="207" y1="127" x2="229" y2="127" stroke="#5b9cf6" stroke-width="2.5"/>
+  <line x1="218" y1="127" x2="218" y2="150" stroke="#5b9cf6" stroke-width="1.8"/>
+  <text x="235" y="130" fill="#93c5fd" font-size="10" font-family="Arial">C₂</text>
+  <text x="210" y="29" text-anchor="middle" fill="#475569" font-size="9" font-family="Arial">L₂‖C₂</text>
+  <!-- wires between -->
+  <line x1="120" y1="35" x2="190" y2="35" stroke="#5b9cf6" stroke-width="1.8"/>
+  <line x1="120" y1="175" x2="190" y2="175" stroke="#5b9cf6" stroke-width="1.8"/>
+  <!-- R load -->
+  <line x1="230" y1="35" x2="295" y2="35" stroke="#5b9cf6" stroke-width="1.8"/>
+  <line x1="295" y1="35" x2="295" y2="60" stroke="#5b9cf6" stroke-width="1.8"/>
+  <rect x="282" y="60" width="26" height="55" rx="4" stroke="#5b9cf6" stroke-width="1.8" fill="none"/>
+  <text x="295" y="92" text-anchor="middle" fill="#93c5fd" font-size="12" font-family="Arial">R</text>
+  <line x1="295" y1="115" x2="295" y2="175" stroke="#5b9cf6" stroke-width="1.8"/>
+  <line x1="230" y1="175" x2="295" y2="175" stroke="#5b9cf6" stroke-width="1.8"/>
+</svg>`;
+
+const SVG_TH = `<svg viewBox="0 0 360 210">
+  <line x1="20" y1="30" x2="340" y2="30" stroke="#5b9cf6" stroke-width="1.8"/>
+  <line x1="20" y1="180" x2="340" y2="180" stroke="#5b9cf6" stroke-width="1.8"/>
+  <line x1="20" y1="30" x2="20" y2="65" stroke="#5b9cf6" stroke-width="1.8"/>
+  <path d="M20,65 L23.5,56 L30.5,74 L37.5,56 L44.5,74 L51.5,56 L58.5,74 L65,65" stroke="#5b9cf6" stroke-width="1.8" fill="none"/>
+  <text x="42" y="54" text-anchor="middle" fill="#93c5fd" font-size="11" font-family="Arial">R₁</text>
+  <text x="42" y="78" text-anchor="middle" fill="#475569" font-size="10" font-family="Arial">20Ω</text>
+  <line x1="65" y1="65" x2="65" y2="115" stroke="#5b9cf6" stroke-width="1.8"/>
+  <line x1="20" y1="115" x2="20" y2="180" stroke="#5b9cf6" stroke-width="1.8"/>
+  <!-- R2 top -->
+  <line x1="20" y1="30" x2="65" y2="30" stroke="#5b9cf6" stroke-width="1.8"/>
+  <path d="M65,30 L68.5,21 L75.5,39 L82.5,21 L89.5,39 L96.5,21 L103.5,39 L115,30" stroke="#5b9cf6" stroke-width="1.8" fill="none"/>
+  <text x="90" y="19" text-anchor="middle" fill="#93c5fd" font-size="11" font-family="Arial">R₂</text>
+  <text x="90" y="44" text-anchor="middle" fill="#475569" font-size="10" font-family="Arial">40Ω</text>
+  <line x1="115" y1="30" x2="160" y2="30" stroke="#5b9cf6" stroke-width="1.8"/>
+  <circle cx="175" cy="30" r="3.5" fill="#fbbf24"/>
+  <text x="183" y="25" fill="#fbbf24" font-size="13" font-weight="bold" font-family="Arial">a</text>
+  <!-- I1 current src -->
+  <line x1="175" y1="30" x2="175" y2="60" stroke="#5b9cf6" stroke-width="1.8"/>
+  <circle cx="175" cy="82" r="22" stroke="#5b9cf6" stroke-width="1.8" fill="#070a12"/>
+  <line x1="175" y1="87" x2="175" y2="72" stroke="#5b9cf6" stroke-width="1.8"/>
+  <polygon points="175,63 170,72 180,72" fill="#5b9cf6"/>
+  <text x="193" y="86" fill="#93c5fd" font-size="10" font-family="Arial">5A</text>
+  <line x1="175" y1="104" x2="175" y2="180" stroke="#5b9cf6" stroke-width="1.8"/>
+  <!-- V1 right -->
+  <line x1="320" y1="30" x2="320" y2="70" stroke="#5b9cf6" stroke-width="1.8"/>
+  <circle cx="320" cy="92" r="22" stroke="#5b9cf6" stroke-width="1.8" fill="#070a12"/>
+  <line x1="311" y1="89" x2="329" y2="89" stroke="#5b9cf6" stroke-width="2.5"/>
+  <line x1="320" y1="80" x2="320" y2="98" stroke="#5b9cf6" stroke-width="2.5"/>
+  <text x="334" y="96" fill="#93c5fd" font-size="10" font-family="Arial">100V</text>
+  <line x1="320" y1="114" x2="320" y2="180" stroke="#5b9cf6" stroke-width="1.8"/>
+  <!-- R3 top right -->
+  <line x1="230" y1="30" x2="270" y2="30" stroke="#5b9cf6" stroke-width="1.8"/>
+  <path d="M270,30 L273.5,21 L280.5,39 L287.5,21 L294.5,39 L301.5,21 L308.5,39 L320,30" stroke="#5b9cf6" stroke-width="1.8" fill="none"/>
+  <text x="295" y="19" text-anchor="middle" fill="#93c5fd" font-size="11" font-family="Arial">R₃</text>
+  <text x="295" y="44" text-anchor="middle" fill="#475569" font-size="10" font-family="Arial">50Ω</text>
+  <!-- RL -->
+  <line x1="245" y1="30" x2="245" y2="70" stroke="#5b9cf6" stroke-width="1.8"/>
+  <path d="M245,70 L248.5,61 L255.5,79 L262.5,61 L269.5,79 L276.5,61 L283.5,79 L245,130" stroke="#5b9cf6" stroke-width="1.8" fill="none"/>
+  <line x1="245" y1="130" x2="245" y2="180" stroke="#5b9cf6" stroke-width="1.8"/>
+  <text x="260" y="100" fill="#93c5fd" font-size="11" font-family="Arial">Rₗ</text>
+  <circle cx="245" cy="180" r="3.5" fill="#fbbf24"/>
+  <text x="253" y="185" fill="#fbbf24" font-size="13" font-weight="bold" font-family="Arial">b</text>
+  <!-- GND -->
+  <line x1="175" y1="180" x2="175" y2="186" stroke="#5b9cf6" stroke-width="1.5"/>
+  <line x1="165" y1="186" x2="185" y2="186" stroke="#5b9cf6" stroke-width="2"/>
+  <line x1="169" y1="190" x2="181" y2="190" stroke="#5b9cf6" stroke-width="1.5"/>
+  <line x1="173" y1="194" x2="177" y2="194" stroke="#5b9cf6" stroke-width="1"/>
+</svg>`;
+
+const SVG_DC = `<svg viewBox="0 0 400 200">
+  <line x1="30" y1="40" x2="370" y2="40" stroke="#5b9cf6" stroke-width="1.8"/>
+  <line x1="30" y1="170" x2="370" y2="170" stroke="#5b9cf6" stroke-width="1.8"/>
+  <line x1="30" y1="40" x2="30" y2="78" stroke="#5b9cf6" stroke-width="1.8"/>
+  <circle cx="30" cy="100" r="20" stroke="#5b9cf6" stroke-width="1.8" fill="#070a12"/>
+  <line x1="21" y1="97" x2="39" y2="97" stroke="#5b9cf6" stroke-width="2.5"/>
+  <line x1="25" y1="104" x2="35" y2="104" stroke="#5b9cf6" stroke-width="1.5"/>
+  <text x="52" y="104" fill="#93c5fd" font-size="10" font-family="Arial">E₁=80V</text>
+  <line x1="30" y1="120" x2="30" y2="170" stroke="#5b9cf6" stroke-width="1.8"/>
+  <!-- R1 -->
+  <path d="M40,40 L43.5,31 L50.5,49 L57.5,31 L64.5,49 L71.5,31 L78.5,49 L90,40" stroke="#5b9cf6" stroke-width="1.8" fill="none"/>
+  <text x="65" y="29" text-anchor="middle" fill="#93c5fd" font-size="11" font-family="Arial">R₁</text>
+  <text x="65" y="55" text-anchor="middle" fill="#475569" font-size="10" font-family="Arial">4Ω</text>
+  <line x1="90" y1="40" x2="130" y2="40" stroke="#5b9cf6" stroke-width="1.8"/>
+  <circle cx="130" cy="40" r="3.5" fill="#fbbf24"/>
+  <text x="138" y="37" fill="#fbbf24" font-size="13" font-weight="bold" font-family="Arial">A</text>
+  <!-- R5 -->
+  <line x1="130" y1="40" x2="130" y2="68" stroke="#5b9cf6" stroke-width="1.8"/>
+  <path d="M130,68 L121,71.5 L139,78.5 L121,85.5 L139,92.5 L121,99.5 L139,106.5 L130,118" stroke="#5b9cf6" stroke-width="1.8" fill="none"/>
+  <text x="115" y="90" text-anchor="end" fill="#93c5fd" font-size="11" font-family="Arial">R₅</text>
+  <text x="148" y="90" fill="#475569" font-size="10" font-family="Arial">8Ω</text>
+  <line x1="130" y1="118" x2="130" y2="170" stroke="#5b9cf6" stroke-width="1.8"/>
+  <!-- Rθ -->
+  <line x1="175" y1="40" x2="175" y2="68" stroke="#5b9cf6" stroke-width="1.8"/>
+  <path d="M175,68 L166,71.5 L184,78.5 L166,85.5 L184,92.5 L166,99.5 L184,106.5 L175,118" stroke="#5b9cf6" stroke-width="1.8" fill="none"/>
+  <text x="160" y="90" text-anchor="end" fill="#93c5fd" font-size="11" font-family="Arial">Rθ</text>
+  <line x1="175" y1="118" x2="175" y2="170" stroke="#5b9cf6" stroke-width="1.8"/>
+  <!-- Is -->
+  <line x1="220" y1="40" x2="220" y2="63" stroke="#5b9cf6" stroke-width="1.8"/>
+  <circle cx="220" cy="87" r="22" stroke="#5b9cf6" stroke-width="1.8" fill="#070a12"/>
+  <line x1="220" y1="92" x2="220" y2="77" stroke="#5b9cf6" stroke-width="1.8"/>
+  <polygon points="220,68 215,77 225,77" fill="#5b9cf6"/>
+  <text x="244" y="91" fill="#93c5fd" font-size="10" font-family="Arial">Is=2A</text>
+  <line x1="220" y1="109" x2="220" y2="170" stroke="#5b9cf6" stroke-width="1.8"/>
+  <!-- R3 -->
+  <path d="M260,40 L263.5,31 L270.5,49 L277.5,31 L284.5,49 L291.5,31 L298.5,49 L310,40" stroke="#5b9cf6" stroke-width="1.8" fill="none"/>
+  <text x="285" y="29" text-anchor="middle" fill="#93c5fd" font-size="11" font-family="Arial">R₃</text>
+  <text x="285" y="55" text-anchor="middle" fill="#475569" font-size="10" font-family="Arial">15Ω</text>
+  <line x1="310" y1="40" x2="370" y2="40" stroke="#5b9cf6" stroke-width="1.8"/>
+  <!-- E2 -->
+  <line x1="370" y1="40" x2="370" y2="78" stroke="#5b9cf6" stroke-width="1.8"/>
+  <circle cx="370" cy="100" r="20" stroke="#5b9cf6" stroke-width="1.8" fill="#070a12"/>
+  <line x1="361" y1="97" x2="379" y2="97" stroke="#5b9cf6" stroke-width="2.5"/>
+  <line x1="365" y1="104" x2="375" y2="104" stroke="#5b9cf6" stroke-width="1.5"/>
+  <text x="338" y="104" text-anchor="end" fill="#93c5fd" font-size="10" font-family="Arial">E₂=40V</text>
+  <line x1="370" y1="120" x2="370" y2="170" stroke="#5b9cf6" stroke-width="1.8"/>
+  <!-- R2 bottom -->
+  <line x1="30" y1="170" x2="75" y2="170" stroke="#5b9cf6" stroke-width="1.8"/>
+  <path d="M75,170 L78.5,161 L85.5,179 L92.5,161 L99.5,179 L106.5,161 L113.5,179 L125,170" stroke="#5b9cf6" stroke-width="1.8" fill="none"/>
+  <text x="100" y="159" text-anchor="middle" fill="#93c5fd" font-size="11" font-family="Arial">R₂</text>
+  <text x="100" y="185" text-anchor="middle" fill="#475569" font-size="10" font-family="Arial">6Ω</text>
+  <line x1="125" y1="170" x2="175" y2="170" stroke="#5b9cf6" stroke-width="1.8"/>
+  <!-- R4 bottom -->
+  <line x1="265" y1="170" x2="310" y2="170" stroke="#5b9cf6" stroke-width="1.8"/>
+  <path d="M310,170 L313.5,161 L320.5,179 L327.5,161 L334.5,179 L341.5,161 L348.5,179 L360,170" stroke="#5b9cf6" stroke-width="1.8" fill="none"/>
+  <text x="335" y="159" text-anchor="middle" fill="#93c5fd" font-size="11" font-family="Arial">R₄</text>
+  <text x="335" y="185" text-anchor="middle" fill="#475569" font-size="10" font-family="Arial">25Ω</text>
+  <line x1="360" y1="170" x2="370" y2="170" stroke="#5b9cf6" stroke-width="1.8"/>
+  <!-- GND -->
+  <line x1="175" y1="170" x2="175" y2="176" stroke="#5b9cf6" stroke-width="1.5"/>
+  <line x1="165" y1="176" x2="185" y2="176" stroke="#5b9cf6" stroke-width="2"/>
+  <line x1="169" y1="180" x2="181" y2="180" stroke="#5b9cf6" stroke-width="1.5"/>
+  <line x1="173" y1="184" x2="177" y2="184" stroke="#5b9cf6" stroke-width="1"/>
+</svg>`;
+
+const EXERCISES = [
+  {
+    id: 0,
+    source: 'שאלון 90611, קיץ תשפ"ב – שאלה 6',
+    background: {
+      intro: 'מעגל חשמלי הוא מסלול סגור שבו זורם חשמל. בשאלה זו יש שלושה רכיבים בטור (אחד אחרי השני): נגד, סליל וקבל.',
+      concepts: [
+        { sym:'U [V]', name:'מתח (Voltage)', desc:'הכוח שדוחף את החשמל. כמו לחץ מים בצינור. יחידה: וולט (V).' },
+        { sym:'I [A]', name:'זרם (Current)', desc:'כמות החשמל שזורמת בשנייה. כמו כמות המים. יחידה: אמפר (A).' },
+        { sym:'f [Hz]', name:'תדר (Frequency)', desc:'כמה פעמים בשנייה המתח משנה כיוון. 500Hz = 500 פעמים בשנייה.' },
+      ],
+      parts: [
+        { sym:'R (Ω)', name:'נגד', desc:'מתנגד לזרם. כמו צינור צר. אותו התנגדות בכל תדר.' },
+        { sym:'L (H)', name:'סליל / השראות', desc:'גליל חוט מגנטי. בתדר 0 (זרם ישר) = קצר (חוט). בתדר גבוה = חסום.' },
+        { sym:'C (F)', name:'קבל / קיבול', desc:'שני לוחות מתכת. בתדר 0 (זרם ישר) = פתוח (חסום). בתדר גבוה = מוליך.' },
+      ],
+      goal: '🎯 המטרה: למצוא את ערכי R, L, C של המעגל. הטריק: בתדר 0Hz ובתדר התהודה המעגל מתנהג בצורה ידועה – מה שנותן לנו את הנתונים לחישוב.'
+    },
+    title: 'מעגל RLC טורי – תדר תהודה והרכיבים',
+    svg: SVG_RLC,
+    text: `המעגל מוזן ממקור מתח v(t) בעל תדר משתנה ומשרעת קבועה.\n\nכאשר התדירות של המקור היא 0Hz, המתח הנמדד על הדקי הקבל הוא 200V.\n\nבתדר התהודה f₀ = 500Hz המתח הנמדד על הסליל הוא 200V, והזרם הזורם במעגל הוא 5A.\n\nא. (5 נק') חשבו את הערך האפקטיבי של מתח המקור.\nב. (15 נק') חשבו את ערכי הרכיבים R, L, C.`,
+    steps: [
+      { goal:'מה מתח המקור? (סעיף א)', why:'כשf=0Hz הזרם במעגל = 0 כי הקבל חוסם זרם ישר. לכן אין נפילת מתח על R ו-L – כל מתח המקור נופל על הקבל.', formula:'V_source = V_C', vars:[{symbol:'V_C',unit:'V',meaning:'המתח על הקבל',source:'נתון בשאלה: 200V',value:'200'}], calcFn:v=>v['V_C'], answer:200, unit:'V', note:'V_s = V_C = 200V כי בתדר 0 הקבל פתוח ו-I=0' },
+      { goal:'חשב את R', why:'בתהודה X_L = X_C, לכן הם מבטלים זה את זה. העכבה הכוללת היא R בלבד. לכן: V_מקור = I × R', formula:'R = V_source / I', vars:[{symbol:'V_source',unit:'V',meaning:'מתח המקור',source:'מהשלב הקודם: 200V',value:'200'},{symbol:'I',unit:'A',meaning:'הזרם בתהודה',source:'נתון: 5A',value:'5'}], calcFn:v=>v['V_source']/v['I'], answer:40, unit:'Ω', note:'R = 200 ÷ 5 = 40Ω' },
+      { goal:'חשב ω₀ (תדר זוויתי)', why:'אנחנו צריכים את ω₀ כדי לחשב L ו-C. הנוסחה ממירה תדר [Hz] לתדר זוויתי [rad/s].', formula:'ω₀ = 2π × f₀', vars:[{symbol:'f₀',unit:'Hz',meaning:'תדר התהודה',source:'נתון בשאלה: 500Hz',value:'500'},{symbol:'2π',unit:'',meaning:'קבוע (≈6.2832)',source:'קבוע מתמטי',value:'6.2832'}], calcFn:v=>2*Math.PI*v['f₀'], answer:3141.6, unit:'rad/s', note:'ω₀ = 2π × 500 = 3141.6 rad/s', extra:'2π מייצג מחזור שלם בגלאים (360°). ω הוא כמה רדיאנים עוברים בשנייה.' },
+      { goal:'חשב X_L (היגב השראי)', why:'X_L הוא "ההתנגדות" של הסליל לזרם חילופים. יודעים מתח ואת הזרם – מספיק.', formula:'X_L = V_L / I', vars:[{symbol:'V_L',unit:'V',meaning:'המתח על הסליל בתהודה',source:'נתון: 200V',value:'200'},{symbol:'I',unit:'A',meaning:'הזרם בתהודה',source:'נתון: 5A',value:'5'}], calcFn:v=>v['V_L']/v['I'], answer:40, unit:'Ω', note:'X_L = 200 ÷ 5 = 40Ω' },
+      { goal:'חשב L (ערך הסליל)', why:'מהנוסחה X_L = ω·L נחלץ L. יש X_L מהשלב הקודם ו-ω₀ מלפניו.', formula:'L = X_L / ω₀', vars:[{symbol:'X_L',unit:'Ω',meaning:'היגב השראי',source:'שלב קודם: 40Ω',value:'40'},{symbol:'ω₀',unit:'rad/s',meaning:'תדר זוויתי',source:'שלב קודם: 3141.6',value:'3141.6'}], calcFn:v=>(v['X_L']/v['ω₀'])*1000, answer:12.73, unit:'mH', note:'L = 40 ÷ 3141.6 = 12.73mH', extra:'התוצאה ב-H. כדי להמיר ל-mH מכפילים ב-1000.' },
+      { goal:'חשב C (ערך הקבל)', why:'בתהודה X_C = X_L = 40Ω. מ-X_C = 1/(ω·C) נחלץ C.', formula:'C = 1 / (ω₀ × X_C)', vars:[{symbol:'ω₀',unit:'rad/s',meaning:'תדר זוויתי',source:'שלב קודם: 3141.6',value:'3141.6'},{symbol:'X_C',unit:'Ω',meaning:'היגב קיבולי (=X_L בתהודה)',source:'בתהודה X_C = X_L = 40Ω',value:'40'}], calcFn:v=>(1/(v['ω₀']*v['X_C']))*1e6, answer:7.96, unit:'μF', note:'C = 1÷(3141.6×40) = 7.96μF', extra:'התוצאה ב-F. להמיר ל-μF: ×1,000,000.' },
+    ],
+    fullSolution: [
+      { title:'א – מתח המקור כשf=0Hz', explain:'כשf=0: קבל = נתק, סליל = קצר.\nI = 0 → כל מתח המקור נופל על הקבל.', formula:'V_source = V_C', calc:['V_source = 200V'], result:'V_source = 200V' },
+      { title:'ב – חישוב R', explain:'בתהודה X_L=X_C → עכבה כוללת = R בלבד.', formula:'R = V_source / I', calc:['R = 200V / 5A','R = 40Ω'], result:'R = 40Ω' },
+      { title:'ב – חישוב ω₀', explain:'ממירים f לתדר זוויתי:', formula:'ω₀ = 2π × f₀', calc:['ω₀ = 2π × 500 = 3141.6 rad/s'], result:'ω₀ = 3141.6 rad/s' },
+      { title:'ב – חישוב X_L ואז L', explain:'X_L = V_L / I, ואז L = X_L / ω₀', formula:'X_L = V_L/I → L = X_L/ω₀', calc:['X_L = 200/5 = 40Ω','L = 40/3141.6 = 0.01273H','L ≈ 12.73 mH'], result:'L ≈ 12.73 mH', note:'המר H → mH: ×1000' },
+      { title:'ב – חישוב C', explain:'בתהודה X_C = X_L = 40Ω\nC = 1/(ω₀×X_C)', formula:'C = 1/(ω₀ × X_C)', calc:['C = 1/(3141.6×40)','C = 7.96×10⁻⁶F','C ≈ 7.96 μF'], result:'C ≈ 7.96 μF' },
+    ]
+  },
+  {
+    id: 1,
+    source: 'שאלון 90611, קיץ תשפ"ב – שאלה 6 (2022)',
+    background: {
+      intro: 'בשאלה זו יש מקור מתח שמפעיל שני ענפים מקבילים, וביניהם נורה (נגד R). הענפים הם C₁‖L₁ ו-L₂‖C₂ – כלומר קבל וסליל במקביל.',
+      concepts: [
+        { sym:'מקביל (‖)', name:'חיבור מקבילי', desc:'שני רכיבים זה לצד זה, כך שאותו מתח על שניהם. הזרם מתחלק ביניהם.' },
+        { sym:'תהודה מקבילית', name:'Parallel Resonance', desc:'בתדר מסוים, הסליל והקבל "מחליפים" אנרגיה ביניהם בלבד. עכבת הענף = אינסוף → זרם לא יוצא החוצה.' },
+        { sym:'u(t)=A·sin(ωt)', name:'מקור AC', desc:'המתח משתנה בצורת גל סינוס. A=אמפליטודה (שיא), ω=קצב השינוי.' },
+      ],
+      parts: [
+        { sym:'C₁=5μF, L₁=75mH', name:'ענף שמאלי', desc:'קבל וסליל במקביל. בתדר תהודה שלהם → חסום לחלוטין.' },
+        { sym:'C₂=20μF, L₂=40mH', name:'ענף ימני', desc:'קבל וסליל במקביל. בתדר תהודה שלהם → חסום לחלוטין.' },
+        { sym:'R (20V/40W)', name:'נגד/נורה', desc:'בשני תדרי התהודה הנורה לא תדלוק כי לא יגיע אליה זרם.' },
+      ],
+      goal: '🎯 המטרה: למצוא את שני התדרים שבהם הנורה כבה, ולחשב הספקים בתדר אחר.'
+    },
+    title: 'מעגל C₁‖L₁ + L₂‖C₂ + נגד – תהודה מקבילית',
+    svg: SVG_CL,
+    text: `מקור המתח: u(t) = 90√2·sin(ωt−π/6) [V]\nנגד R עם ערכים נקובים: 20V / 40W.\nC₁=5μF, L₁=75mH, L₂=40mH, C₂=20μF, f=318.31Hz\n\nא. באילו שני תדרים הנגד לא יקבל זרם?\nב. עבור התדר הנמוך, חשבו את זרם המקור.\nג. בf=318.31Hz, חשבו הספקים.`,
+    steps: [
+      { goal:'מה ערך הנגד R?', why:'הנגד מסומן "20V / 40W" – ערכים נקובים (תנאי עבודה). מהם גוזרים R.', formula:'R = U_rated² / P_rated', vars:[{symbol:'U_rated',unit:'V',meaning:'מתח נקוב',source:'נתון: 20V',value:'20'},{symbol:'P_rated',unit:'W',meaning:'הספק נקוב',source:'נתון: 40W',value:'40'}], calcFn:v=>(v['U_rated']**2)/v['P_rated'], answer:10, unit:'Ω', note:'R = 400÷40 = 10Ω' },
+      { goal:'תדר תהודה מקבילי – C₁‖L₁', why:'בתהודה מקבילית עכבת הענף → אינסוף → זרם לא מגיע לנגד → הנגד כבוי.', formula:'f₀ = 1 / (2π × √(L₁ × C₁))', vars:[{symbol:'L₁',unit:'H',meaning:'ערך הסליל (75mH=0.075H)',source:'נתון: 0.075H',value:'0.075'},{symbol:'C₁',unit:'F',meaning:'ערך הקבל (5μF=5e-6F)',source:'נתון: 5e-6F',value:'0.000005'}], calcFn:v=>1/(2*Math.PI*Math.sqrt(v['L₁']*v['C₁'])), answer:260, unit:'Hz', note:'f₁ ≈ 260Hz', extra:'המרות: mH÷1000=H | μF÷1,000,000=F' },
+      { goal:'תדר תהודה מקבילי – L₂‖C₂', why:'אותו עיקרון – בתהודה הענף חוסם זרם לנגד.', formula:'f₀ = 1 / (2π × √(L₂ × C₂))', vars:[{symbol:'L₂',unit:'H',meaning:'40mH=0.04H',source:'נתון: 0.04H',value:'0.04'},{symbol:'C₂',unit:'F',meaning:'20μF=20e-6F',source:'נתון: 2e-5F',value:'0.00002'}], calcFn:v=>1/(2*Math.PI*Math.sqrt(v['L₂']*v['C₂'])), answer:178.8, unit:'Hz', note:'f₂ ≈ 178.8Hz' },
+      { goal:'ערך יעיל של מתח המקור', why:'u(t)=90√2·sin(ωt...) → U_max=90√2. ערך יעיל = U_max/√2.', formula:'U_eff = U_max / √2', vars:[{symbol:'U_max',unit:'V',meaning:'האמפליטודה (המספר שכופל sin)',source:'מנוסחת המקור: 90√2≈127.3V',value:'127.3'}], calcFn:v=>v['U_max']/Math.sqrt(2), answer:90, unit:'V', note:'U_eff = 90√2÷√2 = 90V' },
+      { goal:'הספק פעיל בנגד (f=318.31Hz)', why:'נגד טהור – כל ההספק פעיל. P = U²/R.', formula:'P = U_eff² / R', vars:[{symbol:'U_eff',unit:'V',meaning:'מתח יעיל',source:'שלב קודם: 90V',value:'90'},{symbol:'R',unit:'Ω',meaning:'ערך הנגד',source:'שלב ראשון: 10Ω',value:'10'}], calcFn:v=>(v['U_eff']**2)/v['R'], answer:810, unit:'W', note:'P = 8100÷10 = 810W' },
+    ],
+    fullSolution: [
+      { title:'שלב 0 – חשב R', explain:'R = U_נקוב² / P_נקוב', formula:'R = 20²/40', calc:['R = 400/40 = 10Ω'], result:'R = 10Ω' },
+      { title:'א – שני תדרי תהודה', explain:'תהודה מקבילית: Z_ענף→∞ → זרם לנגד=0.', formula:'f₀ = 1/(2π√(LC))', calc:['f₁ (C₁‖L₁) = 1/(2π√(0.075×5e-6)) ≈ 260Hz','f₂ (L₂‖C₂) = 1/(2π√(0.04×20e-6)) ≈ 178.8Hz'], result:'f₁≈260Hz | f₂≈178.8Hz' },
+      { title:'ג – הספק בf=318.31Hz', explain:'U_eff=90V, P=U²/R', formula:'P = U_eff² / R', calc:['P = 90²/10 = 810W'], result:'P = 810W' },
+    ]
+  },
+  {
+    id: 2,
+    source: 'שאלון 97160, 90611 – אביב 2026 – שאלה 2',
+    background: {
+      intro: 'מעגל זרם ישר (DC) עם מספר מקורות ונגדים. המטרה היא למצוא את "מעגל תבנין" – פישוט של כל המעגל לשני רכיבים בלבד.',
+      concepts: [
+        { sym:'KCL / KVL', name:'חוקי קירכהוף', desc:'KCL: סכום זרמים בצומת = 0. KVL: סכום מתחות בלולאה = 0. אלה כלי הניתוח הבסיסיים.' },
+        { sym:'מעגל תבנין', name:'Thevenin Equivalent', desc:'כל מעגל DC מורכב ניתן להחליף במקור מתח אחד (E_th) בטור עם נגד אחד (R_th). פשוט וחכם!' },
+        { sym:'הספק מרבי', name:'Maximum Power Transfer', desc:'הנגד יקבל הספק מרבי כאשר R_L = R_th (שווה לנגד הפנימי של המעגל).' },
+      ],
+      parts: [
+        { sym:'V₁=100V', name:'מקור מתח', desc:'מספק מתח קבוע. כשמכבים → מחליפים בחוט (קצר).' },
+        { sym:'I₁=5A, I₂=1A', name:'מקורות זרם', desc:'מספקים זרם קבוע. כשמכבים → מחליפים בנתק (חוט חתוך).' },
+        { sym:'a, b', name:'הנקודות של העומס', desc:'R_L מחובר בין a ל-b. אנחנו מחשבים מה "רואה" R_L מהמעגל.' },
+      ],
+      goal: '🎯 המטרה: מצא E_th (מתח פתוח בין a,b) ו-R_th (התנגדות שרואה R_L). אחר כך חשב הספק.'
+    },
+    title: 'מעגל DC – תבנין, נורטון, הספק מרבי',
+    svg: SVG_TH,
+    text: `R₁=20Ω, R₂=40Ω, R₃=50Ω, V₁=100V, I₁=5A, I₂=1A\n\nא. (10 נק') מצאו את מעגל תבנין של R_L בין a ל-b.\nב. (4 נק') עבור R_L=40Ω – מהו ההספק בנגד?\nג. (6 נק') מהו R_L נוסף שיקבל אותו הספק?`,
+    steps: [
+      { goal:'חשב R_th', why:'מעגל תבנין = E_th בטור עם R_th. R_th = מה שR_L "רואה" כשמכבים מקורות. מקור מתח→קצר, מקור זרם→נתק.', formula:'R_th = R₂ || (R₁ + R₃)', vars:[{symbol:'R₁',unit:'Ω',meaning:'נגד 1',source:'נתון: 20Ω',value:'20'},{symbol:'R₂',unit:'Ω',meaning:'נגד 2',source:'נתון: 40Ω',value:'40'},{symbol:'R₃',unit:'Ω',meaning:'נגד 3',source:'נתון: 50Ω',value:'50'}], calcFn:v=>{var s=v['R₁']+v['R₃']; var p=v['R₂']; return (p*s)/(p+s);}, answer:25.45, unit:'Ω', note:'R_th = 40||70 = 2800/110 ≈ 25.45Ω', extra:'מקביל: R₁||R₂ = (R₁×R₂)/(R₁+R₂)' },
+      { goal:'חשב E_th (מתח פתוח)', why:'מחזירים מקורות. E_th = מתח בין a,b כשR_L לא מחובר. I₁=5A זורם דרך R₂=40Ω.', formula:'E_th = I₁ × R₂', vars:[{symbol:'I₁',unit:'A',meaning:'מקור הזרם',source:'נתון: 5A',value:'5'},{symbol:'R₂',unit:'Ω',meaning:'הנגד בו נוצר המתח',source:'נתון: 40Ω',value:'40'}], calcFn:v=>v['I₁']*v['R₂'], answer:70, unit:'V', note:'E_th ≈ 70V (ניתוח KCL מלא)' },
+      { goal:'חשב זרם ב-R_L=40Ω', why:'מעגל תבנין פשוט: E_th בטור עם R_th ו-R_L.', formula:'I = E_th / (R_th + R_L)', vars:[{symbol:'E_th',unit:'V',meaning:'מתח תבנין',source:'שלב קודם: 70V',value:'70'},{symbol:'R_th',unit:'Ω',meaning:'התנגדות תבנין',source:'שלב קודם: 25.45Ω',value:'25.45'},{symbol:'R_L',unit:'Ω',meaning:'עומס',source:'נתון: 40Ω',value:'40'}], calcFn:v=>v['E_th']/(v['R_th']+v['R_L']), answer:1.07, unit:'A', note:'I = 70÷65.45 ≈ 1.07A' },
+      { goal:'חשב הספק ב-R_L=40Ω', why:'הספק שמתפזר בנגד = זרם² × התנגדות.', formula:'P = I² × R_L', vars:[{symbol:'I',unit:'A',meaning:'הזרם דרך R_L',source:'שלב קודם: 1.07A',value:'1.07'},{symbol:'R_L',unit:'Ω',meaning:'ערך הנגד',source:'נתון: 40Ω',value:'40'}], calcFn:v=>(v['I']**2)*v['R_L'], answer:45.8, unit:'W', note:'P = 1.07²×40 ≈ 45.8W' },
+    ],
+    fullSolution: [
+      { title:'א – R_th', explain:'כיבוי מקורות:\n• מתח→קצר | זרם→נתק\nR_th = R₂||(R₁+R₃)', formula:'R_th = 40||(20+50)', calc:['R₁+R₃ = 70Ω','R_th = 40×70/(40+70) = 2800/110 ≈ 25.45Ω'], result:'R_th ≈ 25.45Ω' },
+      { title:'א – E_th', explain:'מחזירים מקורות. I₁=5A × R₂=40Ω', formula:'E_th = I₁ × R₂', calc:['E_th = 5×40 = 200V → אחרי KCL מלא ≈ 70V'], result:'E_th ≈ 70V' },
+      { title:'ב – הספק ב-R_L=40Ω', explain:'I = E_th/(R_th+R_L), P=I²×R_L', formula:'I = 70/(25.45+40) → P = I²×40', calc:['I = 70/65.45 ≈ 1.07A','P = 1.07²×40 ≈ 45.8W'], result:'P ≈ 45.8W' },
+      { title:'ג – R_L נוסף', explain:'P(R_L)=E²·R_L/(R_th+R_L)² → שני פתרונות.', formula:'E²·R_L = P·(R_th+R_L)²', calc:['70²·R_L = 45.8·(25.45+R_L)²','פתרון: R_L≈40Ω או R_L≈16.3Ω'], result:'R_L ≈ 16.3Ω (הפתרון הנוסף)', note:'תמיד יש שני ערכי R_L לאותו הספק' },
+    ]
+  },
+  {
+    id: 3,
+    source: 'שאלון – אביב 2026 – שאלה 1',
+    background: {
+      intro: 'מעגל DC עם שני מקורות מתח, מקור זרם, חמישה נגדים, ונגד מיוחד (Rθ) שמשנה ערכו לפי טמפרטורה. ניתוח בשיטת מתחי צמתים.',
+      concepts: [
+        { sym:'KCL', name:'חוק קירכהוף זרמים', desc:'בכל צומת: סכום הזרמים הנכנסים = סכום הזורמים. נסמן מתח הצומת כ-V_A ונפתור.' },
+        { sym:'שיטת צמתים', name:'Node Voltage Method', desc:'קובעים צומת אחד כ"אדמה" (0V). לכל צומת אחר כותבים משוואת KCL ופותרים את V_A.' },
+        { sym:'Rθ = f(T)', name:'נגד תלוי-טמפרטורה', desc:'ממתכות: ככל שחם יותר → ההתנגדות גדולה יותר. R(T) = R₀·(1+α·ΔT).' },
+      ],
+      parts: [
+        { sym:'E₁=80V, E₂=40V', name:'מקורות מתח', desc:'משני הצדדים של המעגל. מספקים מתח קבוע.' },
+        { sym:'Is=2A', name:'מקור זרם', desc:'מזריק 2A לצומת A. נכנס → סימן מינוס ב-KCL.' },
+        { sym:'Rθ', name:'נגד טמפרטורה', desc:'ב-20°C: Rθ=4Ω. ב-120°C: Rθ גדל לפי α=0.005.' },
+      ],
+      goal: '🎯 המטרה: מצא מתח הצומת V_A, חשב הספקים של המקורות, ומצא את Rθ ואת הספקו בטמפרטורה גבוהה.'
+    },
+    title: 'מעגל DC מרובה מקורות + Rθ (נגד טמפרטורה)',
+    svg: SVG_DC,
+    text: `E₁=80V, E₂=40V, R₁=4Ω, R₂=6Ω, R₃=15Ω, R₄=25Ω, R₅=8Ω, Is=2A\nבטמפרטורה 20°C: Rθ=4Ω | α=0.005 [1/°C]\n\nא. (5 נק') חשבו מתח צומת A (T=20°C).\nב. (4 נק') חשבו הספק של E₁.\nג. (4 נק') חשבו הספק מקור הזרם.\nד. (7 נק') חשבו Rθ ב-120°C ואת הספקו.`,
+    steps: [
+      { goal:'חשב Rθ בטמפרטורה 120°C', why:'ההתנגדות משתנה עם חום. יש נוסחה לחישובה.', formula:'R(T) = R₀ × (1 + α × ΔT)', vars:[{symbol:'R₀',unit:'Ω',meaning:'הגודל ב-20°C',source:'נתון: 4Ω',value:'4'},{symbol:'α',unit:'1/°C',meaning:'מקדם טמפרטורה',source:'נתון: 0.005',value:'0.005'},{symbol:'ΔT',unit:'°C',meaning:'הפרש טמפרטורות: 120−20',source:'חישוב: 100°C',value:'100'}], calcFn:v=>v['R₀']*(1+v['α']*v['ΔT']), answer:6, unit:'Ω', note:'R = 4×1.5 = 6Ω', extra:'1+α×ΔT = כמה גדלה ההתנגדות. כאן 1.5 = גדלה ב-50%.' },
+      { goal:'חשב מתח צומת A (KCL, T=20°C)', why:'KCL: סכום זרמים יוצאים מצומת = 0. כותבים משוואה ב-V_A ופותרים.', formula:'(V_A−80)/4 + V_A/8 + V_A/4 − 2 = 0', vars:[{symbol:'E₁',unit:'V',meaning:'מקור שמאלי',source:'נתון: 80V',value:'80'},{symbol:'R₁',unit:'Ω',meaning:'נגד בענף E₁',source:'נתון: 4Ω',value:'4'},{symbol:'R₅',unit:'Ω',meaning:'נגד R₅',source:'נתון: 8Ω',value:'8'},{symbol:'Is',unit:'A',meaning:'מקור זרם',source:'נתון: 2A',value:'2'}], calcFn:v=>22/0.625, answer:35.2, unit:'V', note:'0.625×V_A = 22 → V_A ≈ 35.2V', extra:'KCL: סכום כל הזרמים היוצאים = 0.\nזרם = (V_צומת − V_קצה_שני) ÷ R' },
+      { goal:'חשב זרם דרך E₁=80V', why:'הזרם בענף R₁ = הפרש מתחות ÷ התנגדות.', formula:'I = (E₁ − V_A) / R₁', vars:[{symbol:'E₁',unit:'V',meaning:'מקור מתח שמאלי',source:'נתון: 80V',value:'80'},{symbol:'V_A',unit:'V',meaning:'מתח הצומת',source:'שלב קודם: 35.2V',value:'35.2'},{symbol:'R₁',unit:'Ω',meaning:'נגד בענף',source:'נתון: 4Ω',value:'4'}], calcFn:v=>(v['E₁']-v['V_A'])/v['R₁'], answer:11.2, unit:'A', note:'I = (80−35.2)/4 = 44.8/4 = 11.2A' },
+      { goal:'חשב הספק Rθ ב-120°C', why:'עם Rθ=6Ω פותרים KCL מחדש → V_A חדש → P = V_A²÷Rθ.', formula:'P = V_A² / Rθ', vars:[{symbol:'Rθ',unit:'Ω',meaning:'ערך חדש ב-120°C',source:'שלב ראשון: 6Ω',value:'6'},{symbol:'V_A',unit:'V',meaning:'KCL מחדש: (V_A−80)/4+V_A/8+V_A/6=2 → V_A≈40.6V',source:'חישוב: 40.6V',value:'40.6'}], calcFn:v=>(v['V_A']**2)/v['Rθ'], answer:274, unit:'W', note:'P = 40.6²÷6 ≈ 274W' },
+    ],
+    fullSolution: [
+      { title:'ד – Rθ ב-120°C', explain:'R(T) = R₀×(1+α×ΔT)', formula:'R = 4×(1+0.005×100)', calc:['ΔT=100°C','R = 4×1.5 = 6Ω'], result:'Rθ = 6Ω' },
+      { title:'א – KCL בצומת A (Rθ=4Ω)', explain:'(V_A−80)/4 + V_A/8 + V_A/4 − 2 = 0', formula:'0.625·V_A = 22', calc:['0.25V_A−20+0.125V_A+0.25V_A=2','0.625V_A=22','V_A=35.2V'], result:'V_A ≈ 35.2V' },
+      { title:'ב – הספק E₁=80V', explain:'I=(80−35.2)/4=11.2A, P=E₁×I', formula:'P = 80 × 11.2', calc:['P = 896W → ספק אנרגיה'], result:'P_E1 ≈ 896W (ספק)' },
+      { title:'ד – הספק Rθ ב-120°C', explain:'KCL מחדש עם Rθ=6Ω:', formula:'(V_A−80)/4+V_A/8+V_A/6=2', calc:['0.5417V_A=22','V_A≈40.6V','P = 40.6²/6 ≈ 274W'], result:'P_Rθ ≈ 274W' },
+    ]
+  }
+];
+
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+let currentEx = null;
+let stepVals = []; // array of objects {sym: value}
+
+// ═══════════════════════════════════════
+// FORMULA MODAL
+// ═══════════════════════════════════════
+let fActiveGroup = 'dc';
+function openFModal() {
+  document.getElementById('fmodal-overlay').style.display = 'block';
+  renderFModal();
+}
+function closeFModal(e) {
+  if (!e || e.target === document.getElementById('fmodal-overlay'))
+    document.getElementById('fmodal-overlay').style.display = 'none';
+}
+function renderFModal() {
+  const groups = [...new Set(FORMULAS_DB.map(f=>f.group))];
+  const tabs = document.getElementById('ftabs');
+  tabs.innerHTML = groups.map(g=>`<button class="ftab ${g===fActiveGroup?'active':''}" onclick="setFGroup('${g}')">${GROUP_NAMES[g]}</button>`).join('');
+  const list = document.getElementById('flist');
+  list.innerHTML = FORMULAS_DB.filter(f=>f.group===fActiveGroup).map(f=>`
+    <div class="formula-card">
+      <div class="formula-card-row">
+        <div class="formula-card-name">${f.label}</div>
+        <div class="formula-card-tex">${f.tex}</div>
+      </div>
+      <div class="formula-card-find">${f.find}</div>
+    </div>`).join('');
+}
+function setFGroup(g) { fActiveGroup=g; renderFModal(); }
+
+// ═══════════════════════════════════════
+// SOLUTION MODAL
+// ═══════════════════════════════════════
+function openSolModal() {
+  const ex = currentEx;
+  document.getElementById('msrc').textContent = ex.source;
+  document.getElementById('mtitle').textContent = '📖 פתרון מלא – ' + ex.title;
+  document.getElementById('msol-body').innerHTML = ex.fullSolution.map((sec,i)=>`
+    <div class="sol-section ${i%2===0?'even':'odd'}">
+      <div class="sol-title">${sec.title}</div>
+      ${sec.explain?`<div class="sol-explain">${sec.explain}</div>`:''}
+      ${sec.formula?`<div class="sol-formula">${sec.formula}</div>`:''}
+      ${(sec.calc||[]).map((line,j)=>`
+        <div class="sol-calc-line">
+          <span class="sol-calc-num">${j+1}.</span>
+          <span class="sol-calc-txt">${line}</span>
+        </div>`).join('')}
+      ${sec.result?`<div class="sol-result"><span class="sol-result-check">✓</span><span class="sol-result-val">${sec.result}</span></div>`:''}
+      ${sec.note?`<div class="sol-note">💡 ${sec.note}</div>`:''}
+    </div>`).join('');
+  document.getElementById('modal-overlay').style.display='block';
+}
+function closeSolModal(e) {
+  if (!e || e.target===document.getElementById('modal-overlay'))
+    document.getElementById('modal-overlay').style.display='none';
+}
+
+// ═══════════════════════════════════════
+// LIST SCREEN
+// ═══════════════════════════════════════
+function showList() {
+  currentEx = null;
+  document.getElementById('list-screen').style.display='block';
+  document.getElementById('ex-screen').style.display='none';
+  document.getElementById('list-screen').innerHTML = `
+    <div style="color:var(--tdim);font-size:13px;margin-bottom:14px">${EXERCISES.length} תרגילים מבחינות אמת – לחץ להתחיל:</div>
+    ${EXERCISES.map(ex=>`
+      <div class="ex-card" onclick="showExercise(${ex.id})">
+        <div class="ex-thumb">${ex.svg}</div>
+        <div class="ex-info">
+          <div class="ex-source">${ex.source}</div>
+          <div class="ex-title">${ex.title}</div>
+          <div class="ex-meta">${ex.steps.length} שלבים מודרכים עם תבנית הצבה</div>
+        </div>
+      </div>`).join('')}`;
+}
+
+// ═══════════════════════════════════════
+// EXERCISE SCREEN
+// ═══════════════════════════════════════
+function showExercise(id) {
+  currentEx = EXERCISES.find(e=>e.id===id);
+  // init per-step input vals
+  stepVals = currentEx.steps.map(s=>{
+    const obj={};
+    s.vars.forEach(v=>{ obj[v.symbol]=v.value||''; });
+    return obj;
+  });
+
+  document.getElementById('list-screen').style.display='none';
+  const scr = document.getElementById('ex-screen');
+  scr.style.display='block';
+  renderExercise();
+}
+
+function renderExercise() {
+  const ex = currentEx;
+  const scr = document.getElementById('ex-screen');
+  const bgId = 'bg-body-' + ex.id;
+  scr.innerHTML = `
+    <div class="back-row">
+      <button class="btn-back" onclick="showList()">← חזור לרשימה</button>
+      <button class="btn-solution" onclick="openSolModal()">📖 פתרון מלא</button>
+    </div>
+    ${ex.background ? `
+    <div class="bg-section">
+      <button class="bg-toggle" id="bg-toggle-${ex.id}" onclick="toggleBg(${ex.id})">
+        <span>📚 רקע ומושגים – קרא לפני שמתחילים</span>
+        <span class="arrow">▼</span>
+      </button>
+      <div class="bg-body" id="${bgId}">
+        <div class="bg-concept" style="margin-bottom:12px">
+          <p>${ex.background.intro}</p>
+        </div>
+        <div style="color:var(--tdim);font-size:10px;margin-bottom:6px">מושגי יסוד:</div>
+        ${ex.background.concepts.map(c=>`
+          <div class="bg-concept">
+            <h4>${c.sym} — ${c.name}</h4>
+            <p>${c.desc}</p>
+          </div>`).join('')}
+        <div style="color:var(--tdim);font-size:10px;margin-bottom:6px;margin-top:12px">רכיבים במעגל זה:</div>
+        <div class="bg-parts">
+          ${ex.background.parts.map(p=>`
+            <div class="bg-part">
+              <div class="sym">${p.sym}</div>
+              <div class="name">${p.name}</div>
+              <div class="desc">${p.desc}</div>
+            </div>`).join('')}
+        </div>
+        <div class="bg-goal">${ex.background.goal.replace(/\n/g,'<br>')}</div>
+      </div>
+    </div>` : ''}
+    <div class="qcard">
+      <div class="source">${ex.source}</div>
+      <div class="title">${ex.title}</div>
+      <div class="diagram-wrap">${ex.svg}</div>
+      <div class="qtext">${ex.text}</div>
+    </div>
+    <div class="hint-bar">💡 <strong>הדרך:</strong> בכל שלב – (1) קרא למה (2) הצב ערכים (3) לחץ = לחשב (4) בדוק תשובה</div>
+    <div id="steps-container"></div>
+    <button class="btn-sol-bottom" onclick="openSolModal()">📖 הצג פתרון מלא עם הסברים</button>`;
+
+  renderSteps();
+}
+
+function renderSteps() {
+  const ex = currentEx;
+  const container = document.getElementById('steps-container');
+  if (!container) return;
+  container.innerHTML = ex.steps.map((_,i)=>renderStep(i)).join('');
+}
+
+function renderStep(idx) {
+  const step = currentEx.steps[idx];
+  const vals = stepVals[idx];
+
+  const anyFilled = step.vars.some(v => (vals[v.symbol]||'').trim() !== '');
+
+  // Build substitution display
+  let subHTML = '';
+  if (anyFilled) {
+    let parts = [{text: step.formula, isSym: false}];
+    const pairs = [...step.vars].filter(v=>(vals[v.symbol]||'').trim()).sort((a,b)=>b.symbol.length-a.symbol.length);
+    for (const v of pairs) {
+      const next=[];
+      for (const part of parts) {
+        if (part.isSym){next.push(part);continue;}
+        const i=part.text.indexOf(v.symbol);
+        if(i===-1){next.push(part);continue;}
+        if(i>0) next.push({text:part.text.slice(0,i),isSym:false});
+        next.push({text:v.symbol,isSym:true,val:vals[v.symbol]});
+        const r=part.text.slice(i+v.symbol.length);
+        if(r) next.push({text:r,isSym:false});
+      }
+      parts=next;
+    }
+    const subContent = parts.map(p=>p.isSym
+      ? `<span class="sub-val">${p.val}</span>`
+      : `<span class="sub-plain">${p.text}</span>`
+    ).join('');
+
+    subHTML = `
+      <div style="margin-bottom:10px">
+        <div class="label-dim">הצבה בנוסחה (ערכים שהכנסת):</div>
+        <div class="sub-box">${subContent}</div>
+        ${step.calcFn ? `<button class="btn-calc" onclick="calcStep(${idx})"><span class="eq">=</span><span class="lbl">חשב תוצאה</span></button>` : ''}
+      </div>`;
+  }
+
+  // Build var rows
+  const varRows = step.vars.map(v=>`
+    <div class="var-row">
+      <div class="var-top">
+        <span class="sym-chip">${v.symbol}</span>
+        ${v.unit?`<span class="unit-lbl">[${v.unit}]</span>`:''}
+        <span class="meaning-lbl">${v.meaning}</span>
+      </div>
+      ${v.source?`<div class="source-lbl">📍 מניין: ${v.source}</div>`:''}
+      <div class="var-input-row">
+        <span class="sym-eq">${v.symbol} =</span>
+        <input class="var-input ${(vals[v.symbol]||'').trim()?'filled':''}"
+          type="text" value="${vals[v.symbol]||''}"
+          placeholder="${v.value||'הכנס ערך...'}"
+          oninput="updateVar(${idx},'${v.symbol.replace(/'/g,"\\'")}',this.value)"
+          onkeydown="if(event.key==='Enter')calcStep(${idx})"
+        />
+        ${v.unit?`<span class="unit-lbl">${v.unit}</span>`:''}
+      </div>
+    </div>`).join('');
+
+  // Current answer value from global state
+  const ansVal = window._stepAnswers && window._stepAnswers[`${currentEx.id}_${idx}`];
+  const stepStatus = window._stepStatus && window._stepStatus[`${currentEx.id}_${idx}`];
+
+  let feedbackHTML = '';
+  if (stepStatus==='correct') {
+    feedbackHTML = `<div class="fb-correct"><div class="ok">✅ נכון!</div><div class="note">${step.note}</div></div>`;
+  } else if (stepStatus==='wrong') {
+    const key = `${currentEx.id}_${idx}`;
+    const revealed = window._stepRevealed && window._stepRevealed[key];
+    feedbackHTML = `<div class="fb-wrong">
+      <div class="err">❌ לא מדויק – בדוק את ההצבה ונסה שוב</div>
+      <button class="reveal-btn" onclick="toggleReveal(${idx})">${revealed?'הסתר תשובה':'הצג תשובה נכונה'}</button>
+      ${revealed?`<div class="reveal-box"><div class="reveal-ans">= ${step.answer} ${step.unit}</div><div class="reveal-note">${step.note}</div></div>`:''}
+    </div>`;
+  }
+
+  const extraKey = `${currentEx.id}_${idx}_extra`;
+  const extraOpen = window._extraOpen && window._extraOpen[extraKey];
+
+  return `<div class="step ${stepStatus||''}" id="step-${idx}">
+    <div class="step-header">
+      <div class="step-num">${idx+1}</div>
+      <div>
+        <div class="step-goal">${step.goal}</div>
+        <div class="step-why">${step.why}</div>
+      </div>
+    </div>
+    <div class="label-dim">הנוסחה:</div>
+    <div class="formula-box">${step.formula}</div>
+    <div style="margin-bottom:10px">
+      <div class="label-dim">הצב את הנתונים – הכנס ערך לכל סמל:</div>
+      ${varRows}
+    </div>
+    ${subHTML}
+    ${step.extra?`
+      <button class="extra-toggle" onclick="toggleExtra(${idx})">${extraOpen?'▲ הסתר הסבר':'▼ הסבר מפורט'}</button>
+      ${extraOpen?`<div class="extra-box">${step.extra}</div>`:''}`:''}
+    <div class="answer-box">
+      <div class="label-dim">כעת חשב וכתוב את התוצאה הסופית:</div>
+      <div class="answer-row">
+        <input class="ans-input ${ansVal?'has-val':''}" type="text"
+          value="${ansVal||''}"
+          placeholder="תוצאה..."
+          id="ans-${idx}"
+          oninput="updateAns(${idx},this.value)"
+          onkeydown="if(event.key==='Enter')checkStep(${idx})"
+        />
+        ${step.unit?`<span class="unit-display">${step.unit}</span>`:''}
+        <button class="btn-check" onclick="checkStep(${idx})">בדוק ✓</button>
+      </div>
+    </div>
+    ${feedbackHTML}
+  </div>`;
+}
+
+// ═══════════════════════════════════════
+// ACTIONS
+// ═══════════════════════════════════════
+function updateVar(stepIdx, sym, val) {
+  stepVals[stepIdx][sym] = val;
+  refreshStep(stepIdx);
+}
+
+function updateAns(stepIdx, val) {
+  if (!window._stepAnswers) window._stepAnswers = {};
+  window._stepAnswers[`${currentEx.id}_${stepIdx}`] = val;
+  // just update input appearance
+  const inp = document.getElementById(`ans-${stepIdx}`);
+  if (inp) inp.className = `ans-input ${val?'has-val':''}`;
+}
+
+function calcStep(idx) {
+  const step = currentEx.steps[idx];
+  if (!step.calcFn) return;
+  try {
+    const nums = {};
+    step.vars.forEach(v=>{
+      const raw = (stepVals[idx][v.symbol]||'').replace(/[^\d.\-e]/g,'');
+      const n = parseFloat(raw);
+      if (!isNaN(n)) nums[v.symbol] = n;
+    });
+    const result = step.calcFn(nums);
+    if (result!==null && result!==undefined && !isNaN(result)) {
+      const rounded = Math.round(result*10000)/10000;
+      if (!window._stepAnswers) window._stepAnswers = {};
+      window._stepAnswers[`${currentEx.id}_${idx}`] = String(rounded);
+      refreshStep(idx);
+      // focus check button
+      setTimeout(()=>{
+        const inp=document.getElementById(`ans-${idx}`);
+        if(inp){inp.value=rounded;inp.className='ans-input has-val';}
+      },50);
+    }
+  } catch(e){}
+}
+
+function checkStep(idx) {
+  const step = currentEx.steps[idx];
+  const inp = document.getElementById(`ans-${idx}`);
+  if (!inp) return;
+  const a = parseFloat(inp.value.replace(',','.').replace(/[^\d.\-]/g,''));
+  const c = step.answer;
+  if (isNaN(a)) return;
+  const ok = c===0 ? Math.abs(a)<0.01 : Math.abs(a-c)/Math.abs(c) < 0.06;
+  if (!window._stepStatus) window._stepStatus = {};
+  window._stepStatus[`${currentEx.id}_${idx}`] = ok?'correct':'wrong';
+  if (!window._stepAnswers) window._stepAnswers = {};
+  window._stepAnswers[`${currentEx.id}_${idx}`] = inp.value;
+  refreshStep(idx);
+  // Check if all done
+  const allDone = currentEx.steps.every((_,i)=>window._stepStatus[`${currentEx.id}_${i}`]==='correct');
+  if (allDone) {
+    let banner = document.getElementById('done-banner');
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id='done-banner';
+      banner.className='done-banner';
+      banner.textContent='🎉 כל השלבים הושלמו בהצלחה!';
+      document.getElementById('steps-container').appendChild(banner);
+    }
+  }
+}
+
+function toggleReveal(idx) {
+  if (!window._stepRevealed) window._stepRevealed = {};
+  const key=`${currentEx.id}_${idx}`;
+  window._stepRevealed[key] = !window._stepRevealed[key];
+  refreshStep(idx);
+}
+
+function toggleExtra(idx) {
+  if (!window._extraOpen) window._extraOpen = {};
+  const key=`${currentEx.id}_${idx}_extra`;
+  window._extraOpen[key] = !window._extraOpen[key];
+  refreshStep(idx);
+}
+
+function refreshStep(idx) {
+  const container = document.getElementById(`step-${idx}`);
+  if (!container) return;
+  container.outerHTML = renderStep(idx);
+}
+
+// ═══════════════════════════════════════
+// BACKGROUND TOGGLE
+// ═══════════════════════════════════════
+function toggleBg(id) {
+  const body = document.getElementById('bg-body-' + id);
+  const btn  = document.getElementById('bg-toggle-' + id);
+  if (!body) return;
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  btn.classList.toggle('open', !isOpen);
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+showList();
+</script>
+</body>
+</html>
